@@ -9,6 +9,28 @@ TICK ?= 100
 N ?= 6
 EXPORT_PRESET ?= Linux/X11
 
+DEMO_HOST ?= $(HOST)
+DEMO_PORT ?= $(PORT)
+DEMO_TEAM ?= $(TEAM)
+DEMO_WIDTH ?= $(WIDTH)
+DEMO_HEIGHT ?= $(HEIGHT)
+DEMO_SLOTS ?= 4
+DEMO_AGENTS ?= 16
+DEMO_TICK ?= $(TICK)
+DEMO_LOG_DIR ?= $(CURDIR)/.local/demo
+GODOT_ARGS ?=
+DEMO_VIDEO_SECONDS ?= 20
+DEMO_VIDEO_WARMUP ?= 8
+DEMO_VIDEO_FPS ?= 30
+DEMO_VIDEO_OUT ?=
+DEMO_MODE ?=
+DEMO_RECORD_PROTOCOL ?=
+DEMO_REPLAY_FILE ?=
+DEMO_MONTAGE_OUT ?=
+DEMO_MONTAGE_RECORD_SECONDS ?= 150
+DEMO_MONTAGE_AUDIO_FILES ?=
+PYTHON_BIN ?= $(shell if [ -x "$(CURDIR)/.venv/bin/python" ]; then echo "$(CURDIR)/.venv/bin/python"; else command -v python3 || command -v python; fi)
+
 SCRIPTS_DIR := scripts
 
 all: server client gfx
@@ -40,6 +62,84 @@ run-clients: client
 run-gfx: gfx
 	@$(SCRIPTS_DIR)/run.sh gfx
 
+demo-preflight: server client
+	@test -x "$(CURDIR)/server"
+	@test -x "$(CURDIR)/client"
+	@"$(PYTHON_BIN)" --version
+	@GODOT_BIN="$$($(SCRIPTS_DIR)/find_godot.sh)"; echo "Godot: $$GODOT_BIN"; "$$GODOT_BIN" --version
+
+demo-full:
+	@DEMO_HOST="$(DEMO_HOST)" \
+		DEMO_PORT="$(DEMO_PORT)" \
+		DEMO_TEAM="$(DEMO_TEAM)" \
+		DEMO_WIDTH="$(DEMO_WIDTH)" \
+		DEMO_HEIGHT="$(DEMO_HEIGHT)" \
+		DEMO_AGENTS="$(DEMO_AGENTS)" \
+		DEMO_SLOTS="$(DEMO_SLOTS)" \
+		DEMO_TICK="$(DEMO_TICK)" \
+		DEMO_LOG_DIR="$(DEMO_LOG_DIR)" \
+		DEMO_MODE="$(DEMO_MODE)" \
+		DEMO_RECORD_PROTOCOL="$(DEMO_RECORD_PROTOCOL)" \
+		DEMO_REPLAY_FILE="$(DEMO_REPLAY_FILE)" \
+		GODOT_ARGS="$(GODOT_ARGS)" \
+		$(SCRIPTS_DIR)/demo_full.sh
+
+demo-video:
+	@DEMO_HOST="$(DEMO_HOST)" \
+		DEMO_PORT="$(DEMO_PORT)" \
+		DEMO_TEAM="$(DEMO_TEAM)" \
+		DEMO_WIDTH="$(DEMO_WIDTH)" \
+		DEMO_HEIGHT="$(DEMO_HEIGHT)" \
+		DEMO_AGENTS="$(DEMO_AGENTS)" \
+		DEMO_SLOTS="$(DEMO_SLOTS)" \
+		DEMO_TICK="$(DEMO_TICK)" \
+		DEMO_LOG_DIR="$(DEMO_LOG_DIR)" \
+		DEMO_MODE="1" \
+		DEMO_RECORD_PROTOCOL="$(DEMO_RECORD_PROTOCOL)" \
+		DEMO_REPLAY_FILE="" \
+		DEMO_VIDEO_SECONDS="$(DEMO_VIDEO_SECONDS)" \
+		DEMO_VIDEO_WARMUP="$(DEMO_VIDEO_WARMUP)" \
+		DEMO_VIDEO_FPS="$(DEMO_VIDEO_FPS)" \
+		DEMO_VIDEO_OUT="$(DEMO_VIDEO_OUT)" \
+		GODOT_ARGS="$(GODOT_ARGS)" \
+		$(SCRIPTS_DIR)/demo_video.sh
+
+demo-replay-video:
+	@DEMO_HOST="$(DEMO_HOST)" \
+		DEMO_PORT="$(DEMO_PORT)" \
+		DEMO_TEAM="$(DEMO_TEAM)" \
+		DEMO_WIDTH="$(DEMO_WIDTH)" \
+		DEMO_HEIGHT="$(DEMO_HEIGHT)" \
+		DEMO_AGENTS="$(DEMO_AGENTS)" \
+		DEMO_SLOTS="$(DEMO_SLOTS)" \
+		DEMO_TICK="$(DEMO_TICK)" \
+		DEMO_LOG_DIR="$(DEMO_LOG_DIR)" \
+		DEMO_MODE="1" \
+		DEMO_RECORD_PROTOCOL="" \
+		DEMO_REPLAY_FILE="$(DEMO_REPLAY_FILE)" \
+		DEMO_VIDEO_SECONDS="$(DEMO_VIDEO_SECONDS)" \
+		DEMO_VIDEO_WARMUP="$(DEMO_VIDEO_WARMUP)" \
+		DEMO_VIDEO_FPS="$(DEMO_VIDEO_FPS)" \
+		DEMO_VIDEO_OUT="$(DEMO_VIDEO_OUT)" \
+		GODOT_ARGS="$(GODOT_ARGS)" \
+		$(SCRIPTS_DIR)/demo_video.sh
+
+demo-ai-video:
+	@DEMO_HOST="$(DEMO_HOST)" \
+		DEMO_PORT="$(DEMO_PORT)" \
+		DEMO_TEAM="$(DEMO_TEAM)" \
+		DEMO_WIDTH="$(DEMO_WIDTH)" \
+		DEMO_HEIGHT="$(DEMO_HEIGHT)" \
+		DEMO_AGENTS="$(DEMO_AGENTS)" \
+		DEMO_SLOTS="$(DEMO_SLOTS)" \
+		DEMO_TICK="$(DEMO_TICK)" \
+		DEMO_LOG_DIR="$(DEMO_LOG_DIR)" \
+		DEMO_REPLAY_FILE="$(DEMO_REPLAY_FILE)" \
+		DEMO_MONTAGE_OUT="$(DEMO_MONTAGE_OUT)" \
+		DEMO_MONTAGE_RECORD_SECONDS="$(DEMO_MONTAGE_RECORD_SECONDS)" \
+		DEMO_MONTAGE_AUDIO_FILES="$(DEMO_MONTAGE_AUDIO_FILES)" \
+		"$(PYTHON_BIN)" $(SCRIPTS_DIR)/render_zappy_ai_video.py
+
 clean:
 	@$(SCRIPTS_DIR)/clean.sh clean all
 
@@ -66,4 +166,4 @@ gfx-fclean:
 
 re: fclean all
 
-.PHONY: all server client gfx submodules test run-server run-client run-clients run-gfx clean fclean server-clean server-fclean client-clean client-fclean gfx-clean gfx-fclean re
+.PHONY: all server client gfx submodules test run-server run-client run-clients run-gfx demo-preflight demo-full demo-video demo-replay-video demo-ai-video clean fclean server-clean server-fclean client-clean client-fclean gfx-clean gfx-fclean re
