@@ -1,6 +1,6 @@
 [submodule "zappy"]
 	path = zappy
-	url = https://github.com/PepeSegura/zappy.git
+	url = https://github.com/samusanc/ZappyServer.git
 	branch = main
 [submodule "zappy_ai"]
 	path = zappy_ai

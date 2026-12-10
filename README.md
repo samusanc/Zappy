@@ -6,7 +6,7 @@ Umbrella repository for the 42 Zappy project, combining the C++17 game server, P
 
 | Directory | Repository | Branch | Role | Stack |
 | --- | --- | --- | --- | --- |
-| `zappy` | https://github.com/PepeSegura/zappy.git | `main` | Game server | C++17, GNU Make |
+| `zappy` | https://github.com/samusanc/ZappyServer.git | `main` | Game server (fork of PepeSegura/zappy) | C++17, GNU Make |
 | `zappy_ai` | https://github.com/samusanc/zappy_ai.git | `main` | Autonomous AI client | Python 3, NumPy, setuptools |
 | `ZAPPY_GC` | https://github.com/samusanc/ZAPPY_GC.git | `main` | Graphic client (GUI) | Godot 4.4 (GDScript) |
 
