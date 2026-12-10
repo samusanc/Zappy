@@ -9,5 +9,7 @@ logs/
 .godot/
 godot/
 Godot/
+Godot*/
+godot-docs*/
 docs/
 documentation/
