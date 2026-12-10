@@ -3,5 +3,11 @@ client
 gfx
 gfx.pck
 .venv/
+.local/
 logs/
 *.log
+.godot/
+godot/
+Godot/
+docs/
+documentation/
