@@ -1,0 +1,7 @@
+server
+client
+gfx
+gfx.pck
+.venv/
+logs/
+*.log
